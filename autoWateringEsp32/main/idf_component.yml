@@ -16,3 +16,4 @@ dependencies:
   #   public: true
   espressif/esp_websocket_client: '*'
   hfudev/json: ^0.1.0
+  achimpieters/esp32-dht: ^1.0.0

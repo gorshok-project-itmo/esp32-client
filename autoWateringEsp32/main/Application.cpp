@@ -46,6 +46,12 @@ void Application::initialize() {
     connection_manager.register_command_handler("device_info", [this](const std::string& cmd, const std::string& data) {
         on_server_command(cmd, data);
     });
+    connection_manager.register_command_handler("water", [this](const std::string& cmd, const std::string& data) {
+        on_server_command(cmd, data);
+    });
+    connection_manager.register_command_handler("humidity", [this](const std::string& cmd, const std::string& data) {
+        on_server_command(cmd, data);
+    });
     
     ESP_LOGI(TAG, "Приложение настроено");
 }
@@ -90,6 +96,12 @@ void Application::on_server_command(const std::string& command, const std::strin
     if (command == "device_info") {
         std::string info = device_manager.get_device_info();
         std::string response = connection_manager.create_command_json("device_info", info);
+        connection_manager.send_websocket_message(response);
+        return;
+    }else if(command == "humidity")
+    {
+        std::string info = device_manager.get_humidity_info();
+        std::string response = connection_manager.create_command_json("humidity", info);
         connection_manager.send_websocket_message(response);
         return;
     }

@@ -3,7 +3,7 @@
 #include "WiFiManager.h"
 #include "ConnectionManager.h"
 #include "DeviceManager.h"
-
+#include "config.h"
 
 /**
  * @brief Главный класс приложения
@@ -19,9 +19,8 @@ public:
 
 private:
     static constexpr const char* TAG = "Application";
-    //TODO СКРЫТЬ ip, придумать, как его спрятать нормально
-    //TODO сделать защищённое соединение, а не дефолтное
-    static constexpr const char* WEBSOCKET_URI = "ws://192.168.3.158:8080/";
+    //TODO Добавить файл config.h с ip(строка ниже)
+    // static constexpr const char* WEBSOCKET_URI = "ws://192.168.3.158:8080/";
 
     /**
      * @brief Класс, отвечающий за подклчение к вифи

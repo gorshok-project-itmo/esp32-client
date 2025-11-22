@@ -1,4 +1,23 @@
 dependencies:
+  achimpieters/esp32-dht:
+    component_hash: e605fcdad07d9d9ad63fe14585b14bee8b4b6c7862247bf590cae44226f8e09c
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32
+    - esp32c2
+    - esp32c3
+    - esp32c5
+    - esp32c6
+    - esp32c61
+    - esp32s2
+    - esp32s3
+    version: 1.0.2
   espressif/esp_websocket_client:
     component_hash: ac62982fcf9b266409c2299d2b6b1844122105b35163a3b7f8d0adaa9f7eb989
     dependencies:
@@ -21,9 +40,10 @@ dependencies:
       type: idf
     version: 5.5.1
 direct_dependencies:
+- achimpieters/esp32-dht
 - espressif/esp_websocket_client
 - hfudev/json
 - idf
-manifest_hash: 3ade31f367dc4ed16a44bccbc0281fe816feea4df21e5a008d6ddbbe7d669db1
+manifest_hash: 3732f5b9576a55145ff112d26a29e76d09d0a46519ac317fc45abfe203619328
 target: esp32
 version: 2.0.0

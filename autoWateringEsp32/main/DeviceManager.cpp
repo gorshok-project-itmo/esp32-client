@@ -19,7 +19,24 @@ void DeviceManager::initialize() {
     gpio_reset_pin(STATUS_LED_GPIO);
     gpio_set_direction(STATUS_LED_GPIO, GPIO_MODE_OUTPUT);
     gpio_set_level(STATUS_LED_GPIO, 0);
+
+        gpio_reset_pin(waterLevelPlant1);
+    gpio_set_direction(waterLevelPlant1, GPIO_MODE_INPUT);
+    gpio_set_level(waterLevelPlant1, 0);
     
+    
+    //Инициализация помп
+    for(int i = 0;i<PUMPSIZE;i++)
+    {
+        if(PUMP_GPIO[i]!=GPIO_NUM_NC)
+        {
+            gpio_reset_pin(PUMP_GPIO[i]);
+            gpio_set_direction(PUMP_GPIO[i],GPIO_MODE_OUTPUT);
+            gpio_set_level(PUMP_GPIO[i], 0);
+        }
+    }
+
+
     ESP_LOGI(TAG, "DeviceManager initialized with ID: %s", device_id.c_str());
 }
 
@@ -39,6 +56,13 @@ void DeviceManager::setup_default_handlers() {
     register_command_handler("ping", [this](const std::string& cmd, const std::string& data) {
         handle_ping_command();
     });
+    register_command_handler("water", [this](const std::string& cmd, const std::string& data) {
+        handle_water_command(data);
+    });
+    register_command_handler("humidity", [this](const std::string& cmd, const std::string& data) {
+        handle_humidity_command();
+    });
+    
     
     ESP_LOGI(TAG, "Default command handlers registered");
 }
@@ -78,6 +102,40 @@ void DeviceManager::handle_info_command() {
     // Ответ обрабатывается get_device_info()
 }
 
+void DeviceManager::handle_humidity_command() {
+    ESP_LOGI(TAG, "Info request received");
+    // Ответ обрабатывается get_device_info()
+}
+
+void DeviceManager::handle_water_command(const std::string &data)
+{
+    ESP_LOGI(TAG, "Water command received %s", data.c_str());
+
+
+    if(data == " 1" || data==" all")
+    {
+        ESP_LOGI(TAG, "I SET 1");
+        gpio_set_level(PUMP_GPIO[0],1);
+    }else if(data==" 2")
+    {
+        ESP_LOGI(TAG, "I SET 2");
+        gpio_set_level(PUMP_GPIO[1],1);
+    }else if(data =="INFO")
+    {
+        // waterLevelPlant1
+    }
+    else{
+        ESP_LOGI(TAG, "I SET 0");
+        for(int i = 0;i<PUMPSIZE;i++)
+        {
+            if(PUMP_GPIO[i]!=GPIO_NUM_NC)
+            {
+                gpio_set_level(PUMP_GPIO[i],0);
+            }
+        }
+    }
+}
+
 void DeviceManager::handle_ping_command() {
     ESP_LOGI(TAG, "Ping received");
     // Ответ обрабатывается ConnectionManager
@@ -93,6 +151,16 @@ std::string DeviceManager::get_device_info() const {
             xTaskGetTickCount() * portTICK_PERIOD_MS / 1000,
             esp_get_idf_version());
     return std::string(info);
+}
+
+std::string DeviceManager::get_humidity_info() {
+    HumidityStruct answ = manager.read();
+    char info[64];
+    snprintf(info, sizeof(info),
+            "{\"humidity\":\"%.1f\",\"temperature\":\"%.1f\"}",
+            answ.humidity,
+            answ.temperature);
+    return info;
 }
 
 void DeviceManager::generate_device_id() {

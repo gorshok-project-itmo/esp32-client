@@ -40,7 +40,6 @@
 # debug information files
 *.dwo
 
-autoWateringEsp32\build\*
 /autoWateringEsp32/build
 /autoWateringEsp32/.vscode
 /autoWateringEsp32/.devcontainer
