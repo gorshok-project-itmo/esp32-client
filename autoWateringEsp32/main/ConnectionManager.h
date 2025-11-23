@@ -60,7 +60,7 @@ public:
 
 private:
     static constexpr const char* TAG = "ConnectionManager";
-    static constexpr int MAX_RECONNECT_ATTEMPTS = 10;
+    static constexpr int MAX_RECONNECT_ATTEMPTS = -1;
 
     struct HttpRequest {
         std::string url;

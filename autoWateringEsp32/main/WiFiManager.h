@@ -218,4 +218,6 @@ private:
      * @return esp_err_t 
      */
     static esp_err_t api_handler(httpd_req_t *req);
+
+    void initSNTP();
 };

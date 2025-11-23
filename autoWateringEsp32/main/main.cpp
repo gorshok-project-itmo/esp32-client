@@ -2,14 +2,13 @@
 #include "nvs_flash.h"
 #include "esp_log.h"
 #include "PlantManager.h"
-#include "dht.h"
 /**
  * Тут существует система с тэгами, чтобы было понятно, откуда что пишется
  * 
  */
+static const char *TAG = "XKC-Y25-V";
 
-
-
+#define SENSOR_GPIO GPIO_NUM_15
 extern "C" void app_main() {
     // Инициализация хранилища внутреннего NVS(для хранения всяких данных на внутреннюю память)
     esp_err_t ret = nvs_flash_init();
@@ -24,24 +23,22 @@ extern "C" void app_main() {
     app.initialize();
     app.run();
     
-    // PlantManager pm;
-    // pm.adc_init();
-    // while(1)
-    // {
-    //     pm.read();
-    //     vTaskDelay(pdMS_TO_TICKS(1000)); // Read every 1 second
-    // }
-
-    
-//  esp_err_t dht_read_float_data(dht_sensor_type_t sensor_type, gpio_num_t pin, float *humidity, float *temperature);
-    // // Initialize the DHT sensor
-    // if (dht_init(DHT_GPIO, DHT_TYPE) == ESP_OK) {
-    //     printf("DHT sensor initialized successfully.\n");
-    // } else {
-    //     printf("Failed to initialize DHT sensor.\n");
-    //     return;
-    // }
-
-    // Read temperature and humidity
-    
 }
+
+/*
+Примеры команд
+broadcast addPlant 1
+
+broadcast addSchedules {\"plantNumber\":1,\"schedules\":[{\"hour\":18,\"minute\":55,\"days\":[\"tuesday\",\"friday\"]}]}
+broadcast setPlantMode {\"plantNumber\":2,\"mode\":2}
+broadcast setMinEarthHumidity {\"plantNumber\":1,\"MinEarthHumidity\":10}
+
+broadcast setMaxWateringTime {\"plantNumber\":1,\"MaxWateringTime\":100}
+
+
+
+broadcast addSchedules {\"plantNumber\":2,\"schedules\":[{\"hour\":7,\"minute\":10,\"days\":[\"sunday\",\"tuesday\"]}]}
+
+broadcast water 2
+
+*/

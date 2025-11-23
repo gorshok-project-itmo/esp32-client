@@ -2,6 +2,7 @@
 #include "esp_log.h"
 #include <cstring>
 #include <algorithm>
+#include "cJSON.h"
 
 // Global variables for HTTP client
 static std::string current_response;
@@ -243,47 +244,42 @@ bool ConnectionManager::parse_json(const std::string& json_str,
                            std::vector<std::pair<std::string, std::string>>& result) {
     result.clear();
     
-    size_t pos = 0;
-    while (pos < json_str.length()) {
-        size_t key_start = json_str.find('"', pos);
-        if (key_start == std::string::npos) break;
-        
-        size_t key_end = json_str.find('"', key_start + 1);
-        if (key_end == std::string::npos) break;
-        
-        std::string key = json_str.substr(key_start + 1, key_end - key_start - 1);
-        
-        size_t colon_pos = json_str.find(':', key_end);
-        if (colon_pos == std::string::npos) break;
-        
-        size_t value_start = json_str.find('"', colon_pos);
-        if (value_start == std::string::npos) break;
-        
-        size_t value_end = value_start + 1;
-        while (value_end < json_str.length()) {
-            if (json_str[value_end] == '"') {
-                if (value_end > 0 && json_str[value_end - 1] == '\\') {
-                    value_end++;
-                    continue;
-                }
-                break;
-            }
-            value_end++;
-        }
-        
-        if (value_end >= json_str.length()) break;
-        
-        std::string value = json_str.substr(value_start + 1, value_end - value_start - 1);
-        
-        size_t escape_pos = 0;
-        while ((escape_pos = value.find("\\\"", escape_pos)) != std::string::npos) {
-            value.replace(escape_pos, 2, "\"");
-        }
-        
-        result.push_back({key, value});
-        pos = value_end + 1;
+    cJSON* root = cJSON_Parse(json_str.c_str());
+    if (!root) return false;
+    
+    cJSON* command = cJSON_GetObjectItem(root, "command");
+    cJSON* data = cJSON_GetObjectItem(root, "data");
+    
+    if (command && cJSON_IsString(command)) {
+        result.push_back({"command", command->valuestring});
     }
     
+    if (data) {
+        std::string data_value;
+        
+        if (cJSON_IsString(data)) {
+            // data - это строка, содержащая JSON
+            data_value = data->valuestring;
+            
+            // Убираем лишние пробелы и кавычки если есть
+            if (!data_value.empty() && data_value[0] == ' ') {
+                data_value = data_value.substr(1);
+            }
+            if (data_value.size() >= 2 && data_value.front() == '"' && data_value.back() == '"') {
+                data_value = data_value.substr(1, data_value.size() - 2);
+            }
+        } 
+        else if (cJSON_IsObject(data) || cJSON_IsArray(data)) {
+            // data - уже объект/массив
+            char* data_str = cJSON_PrintUnformatted(data);
+            data_value = data_str;
+            free(data_str);
+        }
+        
+        result.push_back({"data", data_value});
+    }
+    
+    cJSON_Delete(root);
     return !result.empty();
 }
 

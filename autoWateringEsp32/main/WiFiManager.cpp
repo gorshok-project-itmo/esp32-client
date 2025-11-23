@@ -4,6 +4,7 @@
 #include "esp_system.h"
 #include <cstring>
 #include <algorithm>
+#include "esp_sntp.h"
 
 WiFiManager::WiFiManager() {
     //Инициализация группы ивентов для получения колбэков
@@ -51,6 +52,43 @@ void WiFiManager::initialize() {
         ESP_LOGI(TAG, "Нет данных для вифи");
         start_softap();
     }
+}
+
+static void time_sync_notification_cb(struct timeval *tv)
+{
+    ESP_LOGI("SNTP", "Time synchronized");
+    setenv("TZ", "MSK-3", 1);
+    tzset(); // применяем часовой пояс
+}
+
+void WiFiManager::initSNTP()
+{
+    ESP_LOGI(TAG, "Initializing SNTP...");
+
+    sntp_setoperatingmode(SNTP_OPMODE_POLL);
+    sntp_setservername(0, "time.google.com");
+    sntp_setservername(1, "time1.google.com");
+    sntp_setservername(2, "pool.ntp.org");
+    sntp_set_time_sync_notification_cb(time_sync_notification_cb);
+    sntp_init();
+
+    // Ждем синхронизации времени до 5 секунд
+    int retry = 0;
+    const int retry_count = 30;
+    while (sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET && retry < retry_count) {
+        ESP_LOGI(TAG, "Waiting for system time to be set... (%d/%d)", retry + 1, retry_count);
+        vTaskDelay(500 / portTICK_PERIOD_MS);
+        retry++;
+    }
+
+    time_t now = 0;
+    struct tm timeinfo = {};
+    time(&now);
+    localtime_r(&now, &timeinfo);
+
+    ESP_LOGI(TAG, "Current time: %02d:%02d:%02d %02d.%02d.%04d",
+             timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec,
+             timeinfo.tm_mday, timeinfo.tm_mon + 1, timeinfo.tm_year + 1900);
 }
 
 void WiFiManager::start_softap() {
@@ -139,6 +177,8 @@ void WiFiManager::wifi_event_handler(esp_event_base_t event_base, int32_t event_
         ESP_LOGI(TAG, "IP: " IPSTR, IP2STR(&event->ip_info.ip));
         retry_num = 0;
         wifi_connected = true;//Всё успешно, ip получили, офаем точку доступа свою и уведомляем всех
+        initSNTP();
+
         xEventGroupSetBits(wifi_event_group, WIFI_CONNECTED_BIT);
         stop_webserver();
         
