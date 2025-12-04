@@ -56,6 +56,7 @@ DeviceManager::DeviceManager() {
             .max_watering_time = 10                             // Полив
         }
     };
+    manager=HumidityManager(GPIO_NUM_4,DHT_TYPE_DHT11);
 }
 
 DeviceManager::~DeviceManager() {

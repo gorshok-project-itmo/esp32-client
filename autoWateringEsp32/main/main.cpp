@@ -29,13 +29,13 @@ extern "C" void app_main() {
 Примеры команд
 broadcast addPlant 1
 
-broadcast addSchedules {\"plantNumber\":1,\"schedules\":[{\"hour\":18,\"minute\":55,\"days\":[\"tuesday\",\"friday\"]}]}
-broadcast setPlantMode {\"plantNumber\":2,\"mode\":2}
+broadcast addSchedules {\"plantNumber\":1,\"schedules\":[{\"hour\":06,\"minute\":55,\"days\":[\"tuesday\",\"saturday\"]}]} 
+
+broadcast setPlantMode {\"plantNumber\":1,\"mode\":2}
+
 broadcast setMinEarthHumidity {\"plantNumber\":1,\"MinEarthHumidity\":10}
 
-broadcast setMaxWateringTime {\"plantNumber\":1,\"MaxWateringTime\":100}
-
-
+broadcast setMaxWateringTime {\"plantNumber\":1,\"MaxWateringTime\":200}
 
 broadcast addSchedules {\"plantNumber\":2,\"schedules\":[{\"hour\":7,\"minute\":10,\"days\":[\"sunday\",\"tuesday\"]}]}
 

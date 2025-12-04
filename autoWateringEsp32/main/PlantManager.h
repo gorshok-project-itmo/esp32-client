@@ -15,10 +15,10 @@
 
 #define ADC_UNIT        ADC_UNIT_1
 #define ADC_ATTEN       ADC_ATTEN_DB_11
-#define ADC_BITWIDTH    ADC_BITWIDTH_DEFAULT
+#define ADC_BITWIDTH    ADC_BITWIDTH_12
 
-#define WET_VALUE 3767
-#define DRY_VALUE 4095
+#define WET_VALUE 743
+#define DRY_VALUE 2583
 
 enum class WateringMode {
     MANUAL = 0,

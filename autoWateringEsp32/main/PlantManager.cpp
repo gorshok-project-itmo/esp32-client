@@ -24,7 +24,7 @@ PlantManager::PlantManager(PlantScheme plScheme,adc_oneshot_unit_handle_t* handl
     ESP_LOGI(TAG, "Schedules: %d", m_schedules.size());
 
     init();
-    // earthHumidityInit();
+    earthHumidityInit();
 
     // Pump timer
     if (m_gpio_pump != GPIO_NUM_NC) {
@@ -217,6 +217,7 @@ int PlantManager::getEarthHumidity() {
 
     if (ret == ESP_OK) {
         ESP_LOGI(TAG,"humidity %d",adc_raw_reading);
+        // return adc_raw_reading;
         float humidity_float = 100.0f * (1.0f - (float)(adc_raw_reading - WET_VALUE) / (DRY_VALUE - WET_VALUE));
         int humidity = (int)(humidity_float + 0.5f);
         ESP_LOGI(TAG,"humidity in percentage %d",humidity);
@@ -233,9 +234,12 @@ bool PlantManager::isWaterLevelEnough() {
 }
 
 int PlantManager::tryWater() {
-    ESP_LOGI(TAG,"I try water %d",getEarthHumidity());
+    int curHumidity=getEarthHumidity();
+    ESP_LOGI(TAG,"I try water %d",curHumidity);
     if (!isWaterLevelEnough()) return -1;
-    if (getEarthHumidity() > m_min_earth_humidity) return -2;
+    if(m_mode==WateringMode::HUMIDITY||m_mode==WateringMode::MIXED){
+        if (curHumidity > m_min_earth_humidity || curHumidity == -1) return -2;
+    }
     if (m_gpio_pump == GPIO_NUM_NC) return -3;
     if (is_pump_running) return -4;
 
